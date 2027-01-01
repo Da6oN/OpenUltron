@@ -37,6 +37,7 @@ def gemini_without_package(monkeypatch):
     for name in {k for p in cp.CLOUD_PACKAGES for k in p.keys} | {
         "OPENAI_CODEX_API_KEY",
         "NVIDIA_API_KEY",
+        "ULTRON_PROVIDER",
     }:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
@@ -95,6 +96,17 @@ def test_doctor_only_warns_when_another_engine_answers(
     assert got.status == "warn" and got.details is None and COMMAND in got.fix
     monkeypatch.setenv("OPENAI_API_KEY", KEY)  # its package is installed
     assert doctor_mod._check_provider_packages({})[0].status == "warn"
+
+
+def test_doctor_does_not_promise_a_stop_for_the_selected_provider(
+    gemini_without_package, monkeypatch
+):
+    monkeypatch.setenv("ULTRON_PROVIDER", "gemini")
+    [got] = doctor_mod._check_provider_packages({})
+    assert got.status == "warn" and COMMAND in got.fix
+    assert got.details.startswith("If the server stops")
+    monkeypatch.setenv("ULTRON_PROVIDER", "deepseek")  # selected, but has no key
+    assert doctor_mod._check_provider_packages({})[0].status == "fail"
 
 
 def test_doctor_is_silent_when_the_package_is_there(

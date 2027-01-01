@@ -515,15 +515,28 @@ def _check_provider_packages(
             env.get(k, "").strip() for k in ("OPENAI_CODEX_API_KEY", "NVIDIA_API_KEY")
         )
     )
+    if others:
+        status, details = "warn", None
+    elif _check_provider_keys().status == "ok" and env.get("ULTRON_PROVIDER"):
+        # The brain reaches ULTRON_PROVIDER with the key alone, so whether the server
+        # needs the package depends on `serve`: say what the symptom means, no more.
+        status = "warn"
+        details = (
+            "If the server stops at startup with 'No inference engine available', "
+            "this is why."
+        )
+    else:
+        status = "fail"
+        details = (
+            "No other engine answers, so the server stops at startup with "
+            "'No inference engine available'."
+        )
     return [
         CheckResult(
             "Cloud provider package",
-            "warn" if others else "fail",
+            status,
             describe_missing(missing, env),
-            details=None
-            if others
-            else "No other engine answers, so the server stops at startup with "
-            "'No inference engine available'.",
+            details=details,
             fix=f"in Ultron's folder, run: {install_command(missing)}",
         )
     ]
