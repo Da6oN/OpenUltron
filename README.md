@@ -356,6 +356,17 @@ ULTRON_DESKTOP_STT=small
 
 `ULTRON_STT_LANGUAGE` is the Whisper language code the orb listens for (default `en`). Use a multilingual Whisper model with it (`small` or `base`, not the default `base.en`). `ULTRON_REPLY_LANGUAGE` makes the orb always answer in that language, and `ULTRON_VOICE` picks a matching Edge neural voice. In the HUD, pick **Settings → Language you speak → Português (Brasil)**.
 
+For French, set these and restart the desktop app:
+
+```ini
+ULTRON_STT_LANGUAGE=fr
+ULTRON_REPLY_LANGUAGE=French
+ULTRON_VOICE=fr-FR-HenriNeural
+ULTRON_DESKTOP_STT=small
+```
+
+"Oui", "non", "souviens-toi", "oublie" and "rappelle-moi" work in French. Still in English: instant commands ("open YouTube", "volume up"), "stop" to silence the orb, the confirmation questions and the interface. The HUD has no French choice yet.
+
 Then set the model in `~/.openjarvis/config.toml`:
 
 ```toml
