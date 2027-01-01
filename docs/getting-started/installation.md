@@ -44,7 +44,7 @@ If you prefer to run each step yourself:
     ```bash
     git clone https://github.com/codeWithNitish01/OpenUltron.git
     cd OpenUltron
-    uv sync --extra desktop
+    uv sync --extra desktop --extra inference-google
     uv run maturin develop -m rust/crates/ultron-python/Cargo.toml
     cd frontend && npx -y npm@11.19.0 install && cd ..
     ```

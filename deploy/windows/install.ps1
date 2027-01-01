@@ -18,7 +18,7 @@
          (override with $env:OPENJARVIS_HOME).
       5b. Check for MSVC build tools and explain how to install them if absent - the mandatory
          openjarvis-rust extension is compiled from source in step 6.
-      6. Run `uv sync --extra desktop --group desktop-native` so the FastAPI
+      6. Run `uv sync --extra desktop --extra inference-google --group desktop-native` so the FastAPI
          server, speech backend, and native extension are importable.
       7. Add Ultron to the Desktop and the Start Menu (the launcher writes
          them, so the shortcut matches how the app is actually started).
@@ -382,13 +382,13 @@ Then re-run this installer.
 }
 
 # ---------------------------------------------------------------------------
-# 6. uv sync --extra desktop --group desktop-native
+# 6. uv sync --extra desktop --extra inference-google --group desktop-native
 # ---------------------------------------------------------------------------
 
-Write-Info "Running 'uv sync --extra desktop --group desktop-native' in $srcDir (this can take a few minutes)..."
+Write-Info "Running 'uv sync --extra desktop --extra inference-google --group desktop-native' in $srcDir (this can take a few minutes)..."
 Push-Location $srcDir
 try {
-    & $uvExe sync --extra desktop --group desktop-native
+    & $uvExe sync --extra desktop --extra inference-google --group desktop-native
     if ($LASTEXITCODE -ne 0) {
         Write-Fail "uv sync failed with exit code $LASTEXITCODE. Check the output above."
     }

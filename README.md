@@ -160,7 +160,7 @@ You need **Windows 10/11**, [uv](https://docs.astral.sh/uv/getting-started/insta
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
 cd OpenUltron
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --extra inference-google
 cd frontend && npx -y npm@11.19.0 install && cd ..
 ```
 
@@ -237,7 +237,7 @@ Full write-up: [SECURITY-ASSESSMENT.md](SECURITY-ASSESSMENT.md). Found a vulnera
 ```bash
 git clone https://github.com/codeWithNitish01/OpenUltron.git
 cd OpenUltron
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --extra inference-google --group desktop-native
 cd frontend && npx -y npm@11.19.0 install && cd ..
 ```
 
@@ -376,7 +376,7 @@ or double-click **`Start Ultron.cmd`**. This starts OmniRoute and the Ultron ser
 **Linux (desktop app with the orb):**
 
 ```bash
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --python 3.11
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --extra inference-google --python 3.11
 .venv/bin/python -m ultron.ultron_desktop --open
 ```
 
