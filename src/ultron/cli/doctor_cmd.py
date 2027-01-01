@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 import click
 import httpx
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from ultron.core._network import endpoint_is_loopback
@@ -490,6 +491,57 @@ def _check_provider_keys() -> CheckResult:
     )
 
 
+def _check_provider_packages(
+    probes: Optional[Dict[str, _EngineProbe]] = None,
+) -> List[CheckResult]:
+    """A cloud key whose Python package is missing: ``ultron serve`` can't use that
+    provider, and stops at startup when no other engine answers."""
+    from ultron.engine.cloud_packages import (
+        CLOUD_PACKAGES,
+        describe_missing,
+        install_command,
+        missing_packages,
+    )
+
+    env = _keys_env()
+    missing = missing_packages(env)
+    if not missing:
+        return []
+    # Codex and NVIDIA keys need no extra package.
+    others = (
+        any(p.healthy for p in (probes or {}).values())
+        or any(p.configured_key(env) and p not in missing for p in CLOUD_PACKAGES)
+        or any(
+            env.get(k, "").strip() for k in ("OPENAI_CODEX_API_KEY", "NVIDIA_API_KEY")
+        )
+    )
+    if others:
+        status, details = "warn", None
+    elif _check_provider_keys().status == "ok" and env.get("ULTRON_PROVIDER"):
+        # The brain reaches ULTRON_PROVIDER with the key alone, so whether the server
+        # needs the package depends on `serve`: say what the symptom means, no more.
+        status = "warn"
+        details = (
+            "If the server stops at startup with 'No inference engine available', "
+            "this is why."
+        )
+    else:
+        status = "fail"
+        details = (
+            "No other engine answers, so the server stops at startup with "
+            "'No inference engine available'."
+        )
+    return [
+        CheckResult(
+            "Cloud provider package",
+            status,
+            describe_missing(missing, env),
+            details=details,
+            fix=f"in Ultron's folder, run: {install_command(missing)}",
+        )
+    ]
+
+
 def _check_local_model_problems() -> List[CheckResult]:
     """Detect OLLAMA_HOST problems and local model resolution problems, with fixes."""
     from ultron import first_run
@@ -693,6 +745,7 @@ def _run_all_checks(*, probe_remote: bool = False) -> List[CheckResult]:
     checks.append(_check_nodejs())
     checks.append(_check_security_profile())
     checks.append(_check_provider_keys())
+    checks.extend(_check_provider_packages(engine_probes))
     checks.extend(_check_local_model_problems())
     return checks
 
@@ -1040,11 +1093,12 @@ def doctor(as_json: bool, probe_remote: bool, try_out: bool, fix_yes: bool) -> N
 
     for check in checks:
         icon = _STATUS_ICONS.get(check.status, "?")
-        message = check.message
+        # Escaped, or "openjarvis[server]" loses its extra, read as a style.
+        message = escape(check.message)
         if check.details:
-            message += f"\n  [dim]{check.details}[/dim]"
+            message += f"\n  [dim]{escape(check.details)}[/dim]"
         if check.fix:
-            message += f"\n  [cyan]Fix:[/cyan] {check.fix}"
+            message += f"\n  [cyan]Fix:[/cyan] {escape(check.fix)}"
         table.add_row(icon, check.name, message)
 
     console.print(table)

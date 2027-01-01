@@ -31,6 +31,10 @@ with "AbortSignal.any is not a function".
 **Fixed:** quitting the desktop app left its server running, so the next launch attached
 to the old one.
 
+**Fixed:** with an AI key set but its Python package missing, the server stopped without
+a usable reason. `ultron doctor` and `ultron serve` now name the package and the command
+that installs it, and every startup error is written to `~/.openjarvis/server.log`.
+
 **Morning brief on the phone.** Say "morning brief" for the day, the weather and three
 headlines, without an AI key or a PC. It can also be a step in a routine.
 
