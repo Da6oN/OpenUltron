@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 
 import click
 from rich.console import Console
 
 from ultron.cli._banner import print_banner
+from ultron.cli._startup_log import fail_startup, log_unexpected_exit
 from ultron.core.config import load_config
 from ultron.core.credentials import inject_credentials
 from ultron.core.events import EventBus
@@ -18,6 +18,11 @@ from ultron.engine import (
     discover_engines,
     discover_models,
     get_engine,
+)
+from ultron.engine.cloud_packages import (
+    describe_missing,
+    install_command,
+    missing_packages,
 )
 from ultron.intelligence import (
     merge_discovered_models,
@@ -223,6 +228,7 @@ def _load_cloud_env() -> None:
     help="Agent for chat requests (simple, orchestrator, react, openhands).",
 )
 @click.pass_context
+@log_unexpected_exit
 def serve(
     ctx: click.Context,
     host: str | None,
@@ -240,12 +246,12 @@ def serve(
         import uvicorn  # noqa: F401
         from fastapi import FastAPI  # noqa: F401
     except ImportError:
-        console.print(
-            "[red bold]Server dependencies not installed.[/red bold]\n\n"
-            "Install the server extra:\n"
-            "  [cyan]uv sync --extra server[/cyan]"
+        fail_startup(
+            console,
+            "Server dependencies not installed.",
+            "In Ultron's folder, install the server extra:\n"
+            "  uv sync --inexact --extra server",
         )
-        sys.exit(1)
 
     # The launchers load cloud-keys.env; a plain `ultron serve` must too, or the
     # provider and router chosen there are ignored.
@@ -289,11 +295,17 @@ def serve(
     )
     resolved = get_engine(config, engine_key, model=selection_model)
     if resolved is None:
-        console.print(
-            "[red bold]No inference engine available.[/red bold]\n\n"
-            "Make sure an engine is running."
+        # A cloud key without its package looks just like having no engine at all.
+        missing = [] if engine_key not in (None, "cloud") else missing_packages()
+        fail_startup(
+            console,
+            "No inference engine available.",
+            f"{describe_missing(missing)}\n"
+            f"In Ultron's folder, run:\n  {install_command(missing)}"
+            if missing
+            else "Make sure an engine is running, or run 'ultron doctor' to see "
+            "what each one needs.",
         )
-        sys.exit(1)
 
     engine_name, engine = resolved
 
@@ -324,7 +336,7 @@ def serve(
             else:
                 console.print(
                     "  Cloud:  [yellow]keys set but packages missing[/yellow] "
-                    "(run: uv sync --extra inference-cloud --extra inference-google)"
+                    f"(run: {install_command(missing_packages())})"
                 )
         except Exception as exc:
             logger.debug("Cloud engine init failed: %s", exc)
@@ -388,14 +400,13 @@ def serve(
             f"{configured_model!r} is not reachable; using {model_name!r}.[/yellow]"
         )
     if not model_name:
-        console.print(
-            "[red]No model available on any reachable engine.[/red]\n\n"
+        fail_startup(
+            console,
+            "No model available on any reachable engine.",
             "Start an inference backend and make sure it lists at least one model.\n"
-            "For Ollama: [cyan]ollama serve[/cyan] and "
-            "[cyan]ollama pull qwen3.5:9b[/cyan].\n"
-            "For MLX: start the MLX OpenAI-compatible server on the configured host."
+            "For Ollama: ollama serve and ollama pull qwen3.5:9b.\n"
+            "For MLX: start the MLX OpenAI-compatible server on the configured host.",
         )
-        sys.exit(1)
 
     # Set up the memory backend before resolving agent and channel tools so
     # storage/retrieval tools receive a live backend. ``context_from_memory``

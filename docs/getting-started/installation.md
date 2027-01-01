@@ -365,6 +365,10 @@ Ultron uses optional extras to keep the base installation lightweight.
 | `inference-cloud` | `uv sync --extra inference-cloud` | OpenAI and Anthropic APIs |
 | `inference-google` | `uv sync --extra inference-google` | Google Gemini API |
 
+!!! warning "Adding an extra to an existing install"
+    `uv sync --extra <name>` removes the extras you don't name again. Add
+    `--inexact` to keep them: `uv sync --inexact --extra inference-google`.
+
 !!! note "Ollama, vLLM, and llama.cpp are HTTP-based"
     These engines have no additional Python dependencies — Ultron communicates over HTTP. You still need the engine software running on your machine.
 
@@ -435,7 +439,7 @@ Efficient CPU and GPU inference with GGUF quantized models.
 ### Cloud APIs
 
 ```bash
-uv sync --extra inference-cloud --extra inference-google
+uv sync --inexact --extra inference-cloud --extra inference-google
 export OPENAI_API_KEY="sk-..."
 export ANTHROPIC_API_KEY="sk-ant-..."
 ```
