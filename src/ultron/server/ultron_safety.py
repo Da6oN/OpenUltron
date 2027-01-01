@@ -46,6 +46,12 @@ _LABELLED = re.compile(
     r"(?i)\b(password|passcode|passwd|pwd|pin|cvv|cvc|secret|api[ _-]?key|access[ _-]?token|auth[ _-]?token)"
     r"(\s*(?:is|:|=|-)\s*)([^\s&]+)"
 )
+# The same in French, where what it opens comes after the label:
+# "mot de passe du wifi : tulipe42", "mon code PIN est 4821"
+_LABELLED_FR = re.compile(
+    r"(?i)\b(mot de passe|mdp|code (?:pin|secret|de s[eé]curit[eé]|d['’]acc[eè]s))\b"
+    r"([^.\n:=]{0,40}?(?:\s(?:est|c['’]est)\s+|\s*[:=]\s*))([^\s&]+)"
+)
 # "Your OTP is 482913", "verification code: 5521"
 _OTP = re.compile(
     r"(?i)\b(otp|one[- ]time|verification|security|login|sign[- ]?in|auth\w*|confirmation)\b"
@@ -292,6 +298,7 @@ def redact(text: str) -> str:
         text,
     )
     text = _LABELLED.sub(lambda m: f"{m.group(1)}{m.group(2)}{HIDDEN}", text)
+    text = _LABELLED_FR.sub(lambda m: f"{m.group(1)}{m.group(2)}{HIDDEN}", text)
     text = _OTP.sub(lambda m: f"{m.group(1)}{m.group(2)}{HIDDEN}", text)
     # Authorization headers and URL query params run last: the labelled pattern
     # would otherwise eat "access_token=[hidden]" and everything after it.

@@ -1,0 +1,14 @@
+{
+  "code": "fr",
+  "name": "French",
+  "script": "",
+  "tts_voice": "fr-FR-HenriNeural",
+  "yes": "oui([\\s,]+(s['’]il (te|vous) pla[iî]t|vas[- ]y|allez[- ]y|envoie|envoyez))?|ouais|d['’]accord|bien s[uû]r|vas[- ]y|allez[- ]y|envoie([- ]le)?|envoyez([- ]le)?|(je )?confirme",
+  "yes_and": "",
+  "no": "non|annule[rz]?|arr[eê]te[rz]?|laisse tomber|laissez tomber|pas maintenant|surtout pas",
+  "remember": "souviens[- ]toi|souvenez[- ]vous|rappelle[- ]toi|retiens|retenez|m[eé]morise[rz]?|n['’]oublie[z]? pas|notez? (que|[cç]a|bien)|garde[rz]? en m[eé]moire",
+  "forget": "oublie[rz]?(?! pas)|efface[rz]?|supprime[rz]?",
+  "remind": "rappelle[- ]moi|rappelez[- ]moi|me rappeler|rappels?|r[eé]veille[- ]moi|r[eé]veillez[- ]moi|me r[eé]veiller|pr[eé]viens[- ]moi|pr[eé]venez[- ]moi|alarme",
+  "latin_words": [],
+  "checked_by": "PENDING: drafted with Claude Code, a French speaker must check every phrase before merge"
+}
