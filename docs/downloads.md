@@ -110,7 +110,7 @@ If you prefer to run each step yourself:
     ```bash
     git clone https://github.com/codeWithNitish01/OpenUltron.git
     cd OpenUltron
-    uv sync --extra desktop
+    uv sync --extra desktop --extra inference-google
     cd frontend && npm install && cd ..
     ```
 

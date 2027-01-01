@@ -40,13 +40,13 @@ cd OpenUltron
 Install the voice assistant, desktop server, and browser extras using the committed lockfile:
 
 ```bash
-uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser --extra inference-google
 ```
 
 If Rust (and MSVC Build Tools on Windows) is installed and you want the native Rust extension (`openjarvis_rust`):
 
 ```bash
-uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser --group desktop-native
+uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser --extra inference-google --group desktop-native
 ```
 
 Install the HUD frontend dependencies:

@@ -265,8 +265,8 @@ fi
 
 # ── 7. Install Python dependencies ──────────────────────────────────
 info "Installing Python dependencies..."
-uv sync --extra desktop --extra tools-search --quiet 2>/dev/null \
-  || uv sync --extra desktop --extra tools-search
+uv sync --extra desktop --extra inference-google --extra tools-search --quiet 2>/dev/null \
+  || uv sync --extra desktop --extra inference-google --extra tools-search
 ok "Python dependencies installed"
 
 # ── 7b. Build Rust extension ──────────────────────────────────────
